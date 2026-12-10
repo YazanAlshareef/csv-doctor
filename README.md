@@ -127,9 +127,9 @@ Outliers stay in the cleaned file. Whether `99999.00` is a typo or a real big or
 - Case fixing picks the most common spelling. On a tie it prefers mixed case.
 - The whole file is loaded into memory.
 - Escaped formula cells change the cell value (a leading `'`). It is logged as `escape_formula`.
-- I tested it on the synthetic sample and small test frames only, never on real files. There are 16 tests.
+- I tested it on the synthetic sample and small test frames only, never on real files. There are 31 tests.
 - The CI workflow tests Python 3.10 and 3.12. I only ran it locally on 3.12, and I have not seen the Actions run yet.
-- I did not run a separate lint step.
+- CI runs `ruff check .` (rules in `ruff.toml`) and the tests.
 
 ## Web demo
 
