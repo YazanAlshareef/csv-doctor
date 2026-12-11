@@ -10,6 +10,7 @@ import pandas as pd
 
 from csv_doctor.analyze import analyze
 from csv_doctor.clean import clean, escape_formula
+from csv_doctor.reading import READ_OPTIONS
 from csv_doctor.report import profile_markdown
 
 MAX_BYTES = 5 * 1024 * 1024
@@ -43,7 +44,7 @@ def parse_csv_bytes(data: bytes) -> pd.DataFrame:
         raise InputError("This does not look like a text CSV (it has binary content).")
     try:
         df = pd.read_csv(
-            io.BytesIO(data), dtype=str, keep_default_na=False, na_values=[], encoding="utf-8-sig", nrows=MAX_ROWS + 1
+            io.BytesIO(data), nrows=MAX_ROWS + 1, **READ_OPTIONS
         )
     except UnicodeDecodeError:
         raise InputError("The file is not valid UTF-8 text. Save it as CSV (UTF-8) and try again.")

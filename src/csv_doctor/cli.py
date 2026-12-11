@@ -11,6 +11,7 @@ import typer
 from . import __version__
 from .analyze import analyze
 from .clean import clean as run_clean, escape_formula
+from .reading import READ_OPTIONS
 from .report import clean_markdown, profile_markdown
 
 def _version(show: bool) -> None:
@@ -29,8 +30,7 @@ DayFirst = Annotated[
 
 def _read(path: Path) -> pd.DataFrame:
     try:
-        # Read everything as text: no silent type guessing, no silent "NA" -> NaN.
-        df = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[], encoding="utf-8-sig")
+        df = pd.read_csv(path, **READ_OPTIONS)
     except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as e:
         typer.echo(f"Cannot read {path}: {e}", err=True)
         raise typer.Exit(2)
