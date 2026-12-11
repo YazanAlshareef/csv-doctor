@@ -61,3 +61,9 @@ def test_no_file_and_missing_file(tmp_path):
 def test_formulas_escaped_in_download(tmp_path):
     o = wh.run(write(tmp_path, "f.csv", b"a,b\n=1+1,x\n"))
     assert "'=1+1" in open(o.cleaned_path, encoding="utf-8").read()
+
+
+def test_web_reads_like_the_cli_text_only_and_bom_stripped():
+    df = wh.parse_csv_bytes(b"\xef\xbb\xbfcode,qty\nNA,007\n")
+    assert list(df.columns) == ["code", "qty"]
+    assert df.iloc[0].tolist() == ["NA", "007"]
