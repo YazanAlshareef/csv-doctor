@@ -22,5 +22,7 @@ jobs:
       - run: pip install ruff==0.16.9
       - run: ruff check .
       - run: pip install -e ".[dev]"
+      - if: matrix.python-version == '3.12'
+        run: pip install mypy==2.3.1 pandas-stubs==3.1.2.261202 && mypy
       - run: pytest
       - run: csv-doctor clean examples/messy_orders_synthetic.csv -o out/clean.csv
