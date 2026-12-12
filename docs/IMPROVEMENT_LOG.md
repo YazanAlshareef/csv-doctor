@@ -25,8 +25,8 @@ A header already named `extra_field` would collide with the new names.
 1. Timestamps in a date column are blanked as bad dates (src/csv_doctor/analyze.py:15-19, :61-62, src/csv_doctor/clean.py:42-44). Effort M, risk medium. Touches the same lines as the version fix, so do it after that branch lands. Done 2026-12-12: a valid time of day after the date is kept (`15/01/2024 10:30` -> `2024-01-15 10:30`); an impossible time (25:00) is still a bad date.
 2. Scientific notation is not read as a number, so cells like `1e5` are emptied (src/csv_doctor/analyze.py:14). Effort S for the exponent, M for separators. Risk low. Done 2026-12-12 for the exponent (`1e5`, `2.5E-3`); thousands separators are still not read.
 3. Output write errors give a raw traceback and exit 1 (src/csv_doctor/cli.py:107-113 and :57-59, other read errors use exit 2 at :34-37). Effort S, risk low. Done: test_unwritable_output_exits_2_without_traceback.
-4. Missing tests for duplicates, `--monthfirst`, `--no-safe`, non-UTF-8 input, header-only files and more (tests/test_csv_doctor.py:27-38, :50-56, :59-65). Effort M, risk low.
-5. Type and lint problems, and no lint or type step (src/csv_doctor/report.py:67, src/csv_doctor/cli.py:16, :64, :36, :53). Found by reading, not by running a linter. Effort S, risk low.
+4. Missing tests for duplicates, `--monthfirst`, `--no-safe`, non-UTF-8 input, header-only files and more (tests/test_csv_doctor.py:27-38, :50-56, :59-65). Effort M, risk low. Done 2026-12-12: 5 CLI tests (exact duplicate dropped and logged, --monthfirst, --no-safe, Latin-1 input exits 2, header-only file).
+5. Type and lint problems, and no lint or type step (src/csv_doctor/report.py:67, src/csv_doctor/cli.py:16, :64, :36, :53). Found by reading, not by running a linter. Effort S, risk low. Lint done 2026-12-10: ruff runs in CI. No type checker yet.
 
 ### Diagrams
 
