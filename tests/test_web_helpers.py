@@ -60,6 +60,7 @@ def test_no_file_and_missing_file(tmp_path):
 
 def test_formulas_escaped_in_download(tmp_path):
     o = wh.run(write(tmp_path, "f.csv", b"a,b\n=1+1,x\n"))
+    assert o.cleaned_path is not None
     assert "'=1+1" in open(o.cleaned_path, encoding="utf-8").read()
 
 

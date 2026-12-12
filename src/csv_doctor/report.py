@@ -63,7 +63,7 @@ def _details(p: Profile) -> list[str]:
             detail.append(f"- {_md(c.name)} mixed types ({what}): {_rows(f.conflicts)}")
         if f.bad_dates:
             detail.append(f"- {_md(c.name)} bad dates: {_rows(f.bad_dates)}")
-        if f.outliers:
+        if f.outliers and f.bounds:  # bounds are always set together with outliers
             lo, hi = f.bounds
             detail.append(
                 f"- {_md(c.name)} outliers outside {lo:g} to {hi:g} (1.5 x IQR): {_rows(f.outliers)}"

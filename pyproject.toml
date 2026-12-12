@@ -43,3 +43,18 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.mypy]
+files = ["src", "tests", "web_helpers.py", "app.py"]
+check_untyped_defs = true
+warn_unused_ignores = true
+
+# The package itself: every function must be annotated.
+[[tool.mypy.overrides]]
+module = "csv_doctor.*"
+disallow_untyped_defs = true
+
+# Web demo dependency, not installed by the dev extra.
+[[tool.mypy.overrides]]
+module = "gradio.*"
+ignore_missing_imports = true
