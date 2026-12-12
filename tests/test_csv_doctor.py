@@ -237,3 +237,15 @@ def test_scientific_notation_is_a_number():
     assert cleaned["v"].tolist() == ["1e5", "2.5E-3", "-4e+2", "12", "3.5", ""]
     assert log["step"].tolist() == ["bad_number"]
     assert clean(frame(t=["-1e5"]))[0]["t"].tolist() == ["-1e5"]  # a number, so not escaped as a formula
+
+
+def test_timestamps_keep_their_time():
+    assert parse_date("2024-01-15T10:30:00Z", dayfirst=True) == "2024-01-15T10:30:00Z"
+    assert parse_date("15/01/2024 10:30", dayfirst=True) == "2024-01-15 10:30"
+    assert parse_date("1/15/2024 9:30 AM", dayfirst=False) == "2024-01-15 9:30 AM"
+    assert parse_date("2024-01-15 25:00", dayfirst=True) is None  # no hour 25
+    assert parse_date("2024-02-30 10:00", dayfirst=True) is None  # no Feb 30
+    df = frame(created_at=["2024-01-15 10:30", "16/01/2024 08:00:05", "2024-01-17T23:59:59+10:00", "2024-02-30 10:00"])
+    out, log = clean(df)
+    assert out["created_at"].tolist() == ["2024-01-15 10:30", "2024-01-16 08:00:05", "2024-01-17T23:59:59+10:00", ""]
+    assert log["step"].tolist() == ["fix_date", "bad_date"]

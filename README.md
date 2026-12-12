@@ -62,7 +62,7 @@ Row numbers in reports and logs are data rows, starting at 1, without the header
 | Inconsistent casing | `Sydney`, `sydney`, `SYDNEY` in one text column | uses the most common spelling |
 | Mixed types | a non-number in a number column, a number in a text column. Numbers may have an exponent (`1e5`); `1,200` with a separator is not read as a number | number column: empties the cell. Text column: flags only |
 | Bad dates | values in a date column that are not real dates (`2024-02-30`, `not a date`) | empties the cell |
-| Mixed date formats | `16/01/2024`, `Jan 20 2024`, `2024-01-22` | rewrites to `YYYY-MM-DD` |
+| Mixed date formats | `16/01/2024`, `Jan 20 2024`, `2024-01-22` | rewrites to `YYYY-MM-DD`; a time after the date (`16/01/2024 10:30`, `2024-01-22T08:00:00Z`) is kept as written |
 | Duplicates | exact repeats, and repeats that differ only by case, spaces or null spelling | keeps the first row, drops the rest |
 | Outliers | numbers outside 1.5 x IQR, with at least 8 numbers in the column. Skipped for ID-like columns (name has `id`, leading zeros, or unique evenly spaced integers) | flags only, never changes |
 | Spreadsheet formulas | text cells starting with `=`, `+`, `-` or `@` (plain numbers like `-5` do not count) | adds a leading `'` so Excel shows text. `--no-safe` turns it off |
@@ -127,7 +127,7 @@ Outliers stay in the cleaned file. Whether `99999.00` is a typo or a real big or
 - Case fixing picks the most common spelling. On a tie it prefers mixed case.
 - The whole file is loaded into memory.
 - Escaped formula cells change the cell value (a leading `'`). It is logged as `escape_formula`.
-- I tested it on the synthetic sample and small test frames only, never on real files. There are 33 tests.
+- I tested it on the synthetic sample and small test frames only, never on real files. There are 34 tests.
 - The CI workflow tests Python 3.10 and 3.12. I only ran it locally on 3.12, and I have not seen the Actions run yet.
 - CI runs `ruff check .` (rules in `ruff.toml`) and the tests.
 

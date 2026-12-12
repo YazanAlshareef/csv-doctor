@@ -19,6 +19,11 @@ DATE_LIKE = [
     re.compile(r"^\d{1,2} [A-Za-z]{3,9},? \d{4}$"),  # 15 Jan 2024
     re.compile(r"^[A-Za-z]{3,9} \d{1,2},? \d{4}$"),  # Jan 15 2024
 ]
+# A time of day after a date: "2024-01-15 10:30", "2024-01-15T10:30:00Z", "1/15/2024 9:30 AM".
+TIME_SUFFIX = re.compile(
+    r"^(?P<date>.*\d)(?P<time>[ T](?P<h>\d{1,2}):(?P<m>\d{2})(?::(?P<s>\d{2})(?:\.\d{1,9})?)?"
+    r"(?: ?(?P<ampm>[AaPp][Mm]))?(?:Z|[+-]\d{2}:?\d{2})?)$"
+)
 MIN_OUTLIER_VALUES = 8
 
 
@@ -54,20 +59,35 @@ def is_number(v: str) -> bool:
     return bool(NUMBER.match(v))
 
 
+def _split_time(v: str) -> tuple[str, str]:
+    """Split "15/01/2024 10:30" into ("15/01/2024", " 10:30"). No valid time of day: (v, "")."""
+    m = TIME_SUFFIX.match(v)
+    if not m:
+        return v, ""
+    h, mi, sec = int(m["h"]), int(m["m"]), int(m["s"] or 0)
+    hour_ok = 1 <= h <= 12 if m["ampm"] else h <= 23
+    return (m["date"], m["time"]) if hour_ok and mi <= 59 and sec <= 59 else (v, "")
+
+
 def is_date_like(v: str) -> bool:
-    return any(p.match(v) for p in DATE_LIKE)
+    date, _ = _split_time(v)
+    return any(p.match(date) for p in DATE_LIKE)
 
 
 def parse_date(v: str, dayfirst: bool) -> str | None:
-    """Return an ISO date (YYYY-MM-DD) or None if v is not a real date."""
-    if not is_date_like(v):
+    """Return an ISO date (YYYY-MM-DD) or None if v is not a real date.
+
+    A time of day after the date is kept as written: "15/01/2024 10:30" -> "2024-01-15 10:30".
+    """
+    v, time = _split_time(v)
+    if not any(p.match(v) for p in DATE_LIKE):
         return None
     if re.match(r"^\d{4}\D", v):
         dayfirst = False  # year first (2024-02-05) is never day-first; pandas would swap month and day
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         ts = pd.to_datetime(v, dayfirst=dayfirst, errors="coerce", format="mixed")
-    return None if pd.isna(ts) else ts.strftime("%Y-%m-%d")
+    return None if pd.isna(ts) else ts.strftime("%Y-%m-%d") + time
 
 
 @dataclass
