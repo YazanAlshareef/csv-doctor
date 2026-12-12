@@ -249,3 +249,51 @@ def test_timestamps_keep_their_time():
     out, log = clean(df)
     assert out["created_at"].tolist() == ["2024-01-15 10:30", "2024-01-16 08:00:05", "2024-01-17T23:59:59+10:00", ""]
     assert log["step"].tolist() == ["fix_date", "bad_date"]
+
+
+DUPES = "id,d,f\n1,03/04/2024,=SUM(A1)\n1,03/04/2024,=SUM(A1)\n2,05/06/2024,x\n"
+
+
+def _clean_cli(tmp_path, text, *args):
+    src = tmp_path / "in.csv"
+    src.write_text(text, encoding="utf-8")
+    out = tmp_path / "out.csv"
+    r = runner.invoke(app, ["clean", str(src), "-o", str(out), *args])
+    assert r.exit_code == 0, r.output
+    return out.read_text(encoding="utf-8"), pd.read_csv(tmp_path / "out.changes.csv", dtype=str, keep_default_na=False)
+
+
+def test_exact_duplicate_dropped_and_logged(tmp_path):
+    out, log = _clean_cli(tmp_path, DUPES)
+    assert out.splitlines()[1:] == ["1,2024-04-03,'=SUM(A1)", "2,2024-06-05,x"]  # first copy kept
+    dropped = log[log["step"] == "drop_duplicate"]
+    assert dropped[["row", "new"]].values.tolist() == [["2", "same as row 1"]]
+
+
+def test_monthfirst_reads_ambiguous_dates_month_first(tmp_path):
+    out, _ = _clean_cli(tmp_path, DUPES, "--monthfirst")
+    assert [line.split(",")[1] for line in out.splitlines()[1:]] == ["2024-03-04", "2024-05-06"]
+
+
+def test_no_safe_leaves_formulas_as_written(tmp_path):
+    out, log = _clean_cli(tmp_path, DUPES, "--no-safe")
+    assert out.splitlines()[1] == "1,2024-04-03,=SUM(A1)"
+    assert "escape_formula" not in set(log["step"])
+
+
+def test_non_utf8_input_exits_2_with_message(tmp_path):
+    src = tmp_path / "latin1.csv"
+    src.write_bytes("name,city\nJos\xe9,Paris\n".encode("latin-1"))
+    r = runner.invoke(app, ["profile", str(src)])
+    assert r.exit_code == 2
+    assert "Cannot read" in r.output and "utf-8" in r.output
+    assert "Traceback" not in r.output
+
+
+def test_header_only_file_gives_empty_clean_output(tmp_path):
+    out, log = _clean_cli(tmp_path, "a,b\n")
+    assert out == "a,b\n"
+    assert log.empty
+    r = runner.invoke(app, ["profile", str(tmp_path / "in.csv")])
+    assert r.exit_code == 0, r.output
+    assert "0 rows, 2 columns." in r.output
