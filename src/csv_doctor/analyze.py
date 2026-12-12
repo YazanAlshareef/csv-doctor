@@ -11,7 +11,7 @@ import pandas as pd
 # Text that means "no value". Limit: a real value of "none" or "-" is treated as missing.
 NULL_TOKENS = {"", "na", "n/a", "#n/a", "null", "none", "nan", "-", "?"}
 
-NUMBER = re.compile(r"^[-+]?(\d+(\.\d*)?|\.\d+)$")
+NUMBER = re.compile(r"^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$")  # 12, -3.5, .5, 1e5, 2.5E-3
 DATE_LIKE = [
     # Same separator twice, a 4-digit year, or a 2-digit year with / or -. Dotted 2-digit year only as dd.mm.yy
     # (day 01-31, month 01-12), so 1.2.3 and 1.10.0 stay versions.

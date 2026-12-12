@@ -60,7 +60,7 @@ Row numbers in reports and logs are data rows, starting at 1, without the header
 | Missing values | empty, `NA`, `N/A`, `null`, `none`, `nan`, `-`, `?` (any case) | writes an empty cell |
 | Extra whitespace | spaces at the ends or doubled inside | trims, collapses to one space |
 | Inconsistent casing | `Sydney`, `sydney`, `SYDNEY` in one text column | uses the most common spelling |
-| Mixed types | a non-number in a number column, a number in a text column | number column: empties the cell. Text column: flags only |
+| Mixed types | a non-number in a number column, a number in a text column. Numbers may have an exponent (`1e5`); `1,200` with a separator is not read as a number | number column: empties the cell. Text column: flags only |
 | Bad dates | values in a date column that are not real dates (`2024-02-30`, `not a date`) | empties the cell |
 | Mixed date formats | `16/01/2024`, `Jan 20 2024`, `2024-01-22` | rewrites to `YYYY-MM-DD` |
 | Duplicates | exact repeats, and repeats that differ only by case, spaces or null spelling | keeps the first row, drops the rest |

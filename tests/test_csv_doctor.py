@@ -225,3 +225,15 @@ def test_unwritable_output_exits_2_without_traceback(tmp_path):
         r = CliRunner().invoke(app, args)
         assert r.exit_code == 2 and "Cannot write" in r.output
         assert not isinstance(r.exception, OSError)
+
+
+def test_scientific_notation_is_a_number():
+    vals = ["1e5", "2.5E-3", "-4e+2", "12", "3.5", "abc"]
+    df = frame(v=vals)
+    facts = analyze(df).columns[0].facts
+    assert facts.kind == "numeric"
+    assert facts.conflicts == [(5, "abc")]
+    cleaned, log = clean(df)
+    assert cleaned["v"].tolist() == ["1e5", "2.5E-3", "-4e+2", "12", "3.5", ""]
+    assert log["step"].tolist() == ["bad_number"]
+    assert clean(frame(t=["-1e5"]))[0]["t"].tolist() == ["-1e5"]  # a number, so not escaped as a formula
