@@ -297,3 +297,13 @@ def test_header_only_file_gives_empty_clean_output(tmp_path):
     r = runner.invoke(app, ["profile", str(tmp_path / "in.csv")])
     assert r.exit_code == 0, r.output
     assert "0 rows, 2 columns." in r.output
+
+
+def test_extra_field_name_already_in_header_is_skipped(tmp_path):
+    src = tmp_path / "in.csv"
+    src.write_text("a,extra_field,extra_field_2\n1,2,3,4,5\n6,7,8,9,10\n", encoding="utf-8")
+    out = tmp_path / "out.csv"
+    r = CliRunner().invoke(app, ["clean", str(src), "-o", str(out)])
+    assert r.exit_code == 0, r.output
+    assert out.read_text(encoding="utf-8").splitlines()[0] == "a,extra_field,extra_field_2,extra_field_3,extra_field_4"
+    assert out.read_text(encoding="utf-8").splitlines()[1:] == ["1,2,3,4,5", "6,7,8,9,10"]

@@ -28,6 +28,18 @@ DayFirst = Annotated[
 ]
 
 
+def _extra_names(taken: list, n: int) -> list[str]:
+    """n names for extra fields: extra_field, extra_field_2, ... skipping any name the header already uses."""
+    names: list[str] = []
+    i = 1
+    while len(names) < n:
+        name = "extra_field" if i == 1 else f"extra_field_{i}"
+        if name not in taken:
+            names.append(name)
+        i += 1
+    return names
+
+
 def _read(path: Path) -> pd.DataFrame:
     try:
         df = pd.read_csv(path, **READ_OPTIONS)
@@ -37,7 +49,7 @@ def _read(path: Path) -> pd.DataFrame:
     if not isinstance(df.index, pd.RangeIndex):
         # Every row has extra fields: pandas hid the leading ones in the index. Put them back.
         cols = list(df.columns)
-        extra = ["extra_field"] + [f"extra_field_{i}" for i in range(2, df.index.nlevels + 1)]
+        extra = _extra_names(cols, df.index.nlevels)
         typer.echo(f"Warning: rows have more fields than the header; the extra last fields are kept as {', '.join(repr(e) for e in extra)}.", err=True)
         df = df.reset_index(drop=False)
         df.columns = [*cols, *extra]

@@ -18,7 +18,7 @@ Each branch holds one commit on top of main. The test counts are per branch, not
 
 ### Known limit
 
-A header already named `extra_field` would collide with the new names.
+A header already named `extra_field` would collide with the new names. Fixed 2026-12-13: on main before this, such a file crashed `clean` with a traceback (exit 1); now names already in the header are skipped (`extra_field_2`, `extra_field_3`, ...).
 
 ### Backlog, top 5 not yet done
 
