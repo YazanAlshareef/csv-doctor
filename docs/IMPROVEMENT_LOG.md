@@ -46,3 +46,15 @@ Diagrams live on the `docs/diagrams` branch, in `docs/diagrams/` (column-logic.m
 ### Status
 
 All branches are local. Nothing is pushed or merged. They await the owner's approval.
+
+## 2026-12-13, status update
+
+The "Status" and "Not verified" lines above are out of date. Checked against main (9d2723f):
+
+- The cycle-1 branches are merged: extra-field columns (ec1cc88), version numbers not read as dates (089f794), header escaping under `--safe` (f66c80b) and the exit 2 on write errors (2153859).
+- Backlog items 1, 3, 4 and 5 are done (pull requests #1, #5 to #8). Item 2 is done for exponents only: thousands separators such as `1,234` are still not read as numbers.
+- The known limit (a header already named `extra_field`) is fixed in pull request #9.
+- Lint and type checks run in CI: ruff, and mypy on Python 3.12.
+- 41 tests pass on main.
+- The diagrams are on main in docs/diagrams/ and linked from the README; there is no docs/diagrams branch on GitHub.
+- The web demo refuses a file whose rows have more fields than the header ("Fix the file and try again"), where the CLI keeps the extra fields as `extra_field` columns. Both behaviours are covered by tests (tests/test_web_helpers.py, tests/test_csv_doctor.py).
