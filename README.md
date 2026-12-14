@@ -23,6 +23,14 @@ This is the top of the real report from `csv-doctor clean examples/messy_orders_
 
 25 rows in, 23 rows out, 37 changes in the log. Missing values go up because bad dates and non-numbers are emptied, not guessed. The full report is further down.
 
+## At a glance
+
+![How csv-doctor fits together (animated)](docs/assets/hero.svg)
+
+![Before and after on the synthetic sample.](docs/assets/results.svg)
+
+*Before and after on the synthetic sample. Numbers from the committed sample run. Both images are SVG; PNG copies are in `docs/assets/`.*
+
 ## Quick start
 
 Needs Python 3.10 or newer.
