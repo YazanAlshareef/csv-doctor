@@ -11,9 +11,13 @@ LOG_COLUMNS = ["row", "column", "step", "old", "new"]
 FORMULA_STARTS = ('=', '+', '-', '@', '＠', '＝')  # includes full-width @ and =
 
 
+HIDING_CHARS = "\t\r\n\x00"  # Excel ignores these before a formula, so they cannot hide one
+
+
 def escape_formula(v: str) -> str:
     """Prefix ' on text that a spreadsheet would run as a formula. Numbers like -5 stay as they are."""
-    return "'" + v if v.startswith(FORMULA_STARTS) and not is_number(v) else v
+    body = v.lstrip(HIDING_CHARS)
+    return "'" + v if body.startswith(FORMULA_STARTS) and not is_number(body) else v
 
 
 def clean(df: pd.DataFrame, dayfirst: bool = True, safe: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:

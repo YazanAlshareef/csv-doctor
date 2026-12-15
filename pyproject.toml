@@ -32,7 +32,7 @@ Source = "https://github.com/YazanAlshareef/csv-doctor"
 Issues = "https://github.com/YazanAlshareef/csv-doctor/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "hypothesis>=6"]
 
 [project.scripts]
 csv-doctor = "csv_doctor.cli:app"
