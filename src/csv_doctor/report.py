@@ -9,7 +9,8 @@ EXAMPLES = 5
 
 
 def _md(v: object) -> str:
-    return "`" + str(v).replace("|", "\\|").replace("`", "'") + "`"
+    text = " ".join(str(v).split("\n")).replace("\r", " ")  # a line break would split a table row
+    return "`" + text.replace("|", "\\|").replace("`", "'") + "`"
 
 
 def _rows(items: list[tuple[int, str]]) -> str:

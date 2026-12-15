@@ -22,6 +22,7 @@ def _version(show: bool) -> None:
 
 app = typer.Typer(help="Profile and clean messy CSV files. The input file is never modified.", no_args_is_help=True)
 
+MaxMb = Annotated[int, typer.Option("--max-mb", min=1, help="Refuse input files larger than this many MB.")]
 InputFile = Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True, help="CSV file to read.")]
 DayFirst = Annotated[
     bool, typer.Option("--dayfirst/--monthfirst", help="How to read ambiguous dates like 03/04/2024.")
@@ -40,7 +41,20 @@ def _extra_names(taken: list, n: int) -> list[str]:
     return names
 
 
-def _read(path: Path) -> pd.DataFrame:
+MAX_INPUT_MB = 200  # default cap on input size; raise it with --max-mb
+
+
+def _check_size(path: Path, max_mb: int) -> None:
+    size = path.stat().st_size
+    if size > max_mb * 2**20:
+        typer.echo(
+            f"Cannot read {path}: {size / 2**20:.0f} MB is over the {max_mb} MB limit. Raise it with --max-mb.", err=True
+        )
+        raise typer.Exit(2)
+
+
+def _read(path: Path, max_mb: int = MAX_INPUT_MB) -> pd.DataFrame:
+    _check_size(path, max_mb)
     try:
         df = pd.read_csv(path, **READ_OPTIONS)
     except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as e:
@@ -98,11 +112,12 @@ def profile(
     path: InputFile,
     output: Annotated[Optional[Path], typer.Option("-o", "--output", help="Also save the report here (.md).")] = None,
     dayfirst: DayFirst = True,
+    max_mb: MaxMb = MAX_INPUT_MB,
 ) -> None:
     """Print a Markdown report of problems found in PATH. Changes nothing."""
     if output:
         _refuse_input(path, output)
-    report = profile_markdown(analyze(_read(path), dayfirst), path.name)
+    report = profile_markdown(analyze(_read(path, max_mb), dayfirst), path.name)
     typer.echo(report)
     if output:
         _write(output, report)
@@ -118,6 +133,7 @@ def clean(
     safe: Annotated[
         bool, typer.Option("--safe/--no-safe", help="Prefix ' on text cells starting with = + - @ so Excel will not run them.")
     ] = True,
+    max_mb: MaxMb = MAX_INPUT_MB,
 ) -> None:
     """Write a cleaned copy of PATH, plus <output>.changes.csv (every change) and <output>.report.md."""
     out = output or path.with_name(f"{path.stem}.clean.csv")
@@ -126,7 +142,7 @@ def clean(
     report_path = out.with_name(f"{base}.report.md")
     _refuse_input(path, out, log_path, report_path)
 
-    df = _read(path)
+    df = _read(path, max_mb)
     before = analyze(df, dayfirst)
     cleaned, log = run_clean(df, dayfirst, safe)
     after = analyze(cleaned, dayfirst)
